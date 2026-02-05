@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사일로 재고 관리 시스템</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        h1 { color: #1a73e8; text-align: center; font-size: 24px; margin-bottom: 25px; }
+        
+        .control-panel { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e9ecef; }
+        .select-group { display: flex; align-items: center; gap: 10px; }
+        select { padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc; font-size: 14px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th { background-color: #1a73e8; color: white; padding: 12px; text-align: center; }
+        td { padding: 10px; text-align: center; border-bottom: 1px solid #eee; }
+        tr:hover { background-color: #f1f7ff; }
+        
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .high { background: #e6f4ea; color: #1e8e3e; } /* 재고 충분 */
+        .low { background: #fce8e6; color: #d93025; }  /* 재고 부족 */
+        
+        .upload-btn { background: #5f6368; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌾 사일로 재고 관리 대시보드</h1>
+
+    <div class="control-panel">
+        <div class="select-group">
+            <label for="dateSelect"><strong>조회 일자 선택:</strong></label>
+            <select id="dateSelect" onchange="updateTable()">
+                <option value="20260203">2026-02-03 (최신)</option>
+                <option value="20260202">2026-02-02</option>
+                <option value="20260201">2026-02-01</option>
+            </select>
+        </div>
+        <button class="upload-btn" onclick="alert('서버에 엑셀 파일이 업로드되었습니다!')">새 엑셀 업로드</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>순번</th>
+                <th>장치장 (Silo)</th>
+                <th>곡종 (Grain)</th>
+                <th>재고량 (MT)</th>
+                <th>상태</th>
+            </tr>
+        </thead>
+        <tbody id="inventoryBody">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    // 업로드해주신 3개 파일의 실제 데이터 일부 추출
+    const inventoryData = {
+        "20260201": [
+            {"장치장": "A101", "곡종": "WUR", "재고량": 1600.0},
+            {"장치장": "A102", "곡종": "WCRS", "재고량": 1700.55},
+            {"장치장": "A103", "곡종": "WASW", "재고량": 1360.39},
+            {"장치장": "A105", "곡종": "WUR", "재고량": 1700.91},
+            {"장치장": "A201", "곡종": "WUSL9.0", "재고량": 146.96}
+        ],
+        "20260202": [
+            {"장치장": "A101", "곡종": "WUR", "재고량": 1600.0},
+            {"장치장": "A102", "곡종": "WCRS", "재고량": 1700.55},
+            {"장치장": "A103", "곡종": "WASW", "재고량": 604.46},
+            {"장치장": "A105", "곡종": "WUR", "재고량": 1202.55},
+            {"장치장": "A201", "곡종": "WUSH", "재고량": 26.62}
+        ],
+        "20260203": [
+            {"장치장": "A101", "곡종": "WUR", "재고량": 1600.0},
+            {"장치장": "A102", "곡종": "WCRS", "재고량": 1700.55},
+            {"장치장": "A103", "곡종": "WASW", "재고량": 1334.45},
+            {"장치장": "A105", "곡종": "WUR", "재고량": 1674.61},
+            {"장치장": "A201", "곡종": "WUSL9.0", "재고량": 146.96}
+        ]
+    };
+
+    function updateTable() {
+        const selectedDate = document.getElementById('dateSelect').value;
+        const data = inventoryData[selectedDate];
+        const tbody = document.getElementById('inventoryBody');
+        tbody.innerHTML = '';
+
+        data.forEach((item, index) => {
+            const statusClass = item.재고량 > 500 ? 'high' : 'low';
+            const statusText = item.재고량 > 500 ? '정상' : '부족';
+            
+            const row = `<tr>
+                <td>${index + 1}</td>
+                <td>${item.장치장}</td>
+                <td>${item.곡종}</td>
+                <td><strong>${item.재고량.toLocaleString()}</strong></td>
+                <td><span class="badge ${statusClass}">${statusText}</span></td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    // 초기 화면 로드
+    window.onload = updateTable;
+</script>
+
+</body>
+</html>
